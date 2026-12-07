@@ -7,7 +7,7 @@ name = "Discourse"
 description.en = "Discussion platform"
 description.fr = "Plateforme de discussion"
 
-version = "2026.11.0~ynh1"
+version = "2026.11.0~ynh2"
 
 maintainers = ["JimboJoe"]
 
@@ -67,10 +67,10 @@ ram.runtime = "1G"
     autoupdate.upstream = "https://github.com/jonmbake/discourse-ldap-auth"
 
     [resources.sources.imagemagickv7]
-    amd64.url = "https://github.com/orhtej2/imagemagick-binary/releases/download/7.1.2-36/imagemagick-7.1.2-36-linux-amd64.tar.gz"
-    amd64.sha256 = "9d4bdf0ad6dea53bba3419bb1947f245eb150211b7cae65449546a0d2325423d"
-    arm64.url = "https://github.com/orhtej2/imagemagick-binary/releases/download/7.1.2-36/imagemagick-7.1.2-36-linux-arm64.tar.gz"
-    arm64.sha256 = "270d09dd4f2fb4eb7bcd9b371b4f9c604dfb2e1f339c68e233d9b6591e609e0b"
+    amd64.url = "https://github.com/orhtej2/imagemagick-binary/releases/download/7.1.2-37/imagemagick-7.1.2-37-linux-amd64.tar.gz"
+    amd64.sha256 = "f22a5d958dabe35a63efb4c25f5f5dcef37e035ec3cb474ff2f23f987054919e"
+    arm64.url = "https://github.com/orhtej2/imagemagick-binary/releases/download/7.1.2-37/imagemagick-7.1.2-37-linux-arm64.tar.gz"
+    arm64.sha256 = "b3062b6669924bfa89b97fbb704185fc1a620f967f9f9bb810c089c409bea837"
     autoupdate.strategy = "latest_github_release"
     autoupdate.upstream = "https://github.com/orhtej2/imagemagick-binary"
     autoupdate.asset.amd64 = "imagemagick-\\d+\\.\\d+\\.\\d+-\\d+-linux-amd64\\.tar\\.gz$"
