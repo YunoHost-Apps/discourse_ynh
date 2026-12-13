@@ -17,19 +17,27 @@ When disabling Local Login and other authentication services, clicking the `Logi
 
 ## Configuration
 
-Use the admin panel of your Discourse to configure this app.
+Use the admin panel of your Discourse to configure this app, and optionally the YunoHost **config panel** (webadmin → Applications → Discourse → Config panel) for the SMTP credentials used to send emails.
 
 ### Configuring "Reply-By-Email"
 
-* You should create a dedicated Yunohost user for Discourse whose mailbox will be used by the Discourse application. You can do this with `yunohost user create response`, for example. You should ensure that the email address is configured to be on your Discourse domain.
+* You should create a dedicated Yunohost user for Discourse whose mailbox will be used by the Discourse application. You can do this with `yunohost user create forum`, for example. You should ensure that the email address is configured to be on your Discourse domain.
 
-* Outgoing email needs no setup: Discourse sends through the YunoHost mail server as `__APP__@__DOMAIN__`. Keep that address in the `notification_email` setting, as the mail server refuses other senders for this app.
+* If you only need to send notifications without the reply-by-email feature, outgoing email needs no additional setup. Discourse sends through the YunoHost mail server as `__APP__@__DOMAIN__`. Keep that address in the `notification_email` setting, as the mail server refuses other senders for this app.
+
+* To enable "Reply-By-Email", use the dedicated Yunohost user for SMTP and POP3. You can use different addresses for notifications and replies (for example `notification@your.domain.tld` and `reply+%{reply_key}@your.domain.tld`), but the mailbox and aliases must belong to the same Yunohost user as the SMTP account.
+
+* Fill in the dedicated user's credentials in the app's **config panel** (section *SMTP credentials*):
+    * *SMTP username*: the Yunohost username of the dedicated user, e.g. `forum`;
+    * *SMTP password*: the YunoHost password of that user.
+
+* In the Discourse admin interface, set `notification_email` (e.g. `notification@your.domain.tld`) and `reply_by_email_address` (e.g. `reply+%{reply_key}@your.domain.tld`) as described above. The notification sender and reply email must be in the mail alias of for the Yunohost account.
 
 * You must enable the Pop3 configuration for Dovecot. See [this thread](https://forum.yunohost.org/t/how-to-enable-pop3-in-yunohost/1662/2) on how to do that. You can validate your configuration with `systemctl restart dovecot && dovecot -n`. Don't forget to open the ports you need (`995` is the default). You can validate that with `nmap -p 995 yunohostdomain.org`.
 
-* You should then configure the Pop3 polling in the Discourse admin interface. Please see [this comment](https://meta.discourse.org/t/set-up-reply-via-email-support/14003) for how to do so. You will need to follow step 5 in that comment. You can specify your main Yunohost domain for the `pop3_polling_host`.
+* You should then configure the Pop3 polling in the Discourse admin interface, using your main YunoHost domain as the host, port `995` with SSL, and the dedicated user's credentials. Please see [this comment](https://meta.discourse.org/t/set-up-reply-via-email-support/14003) (step 5) for details.
 
-You should now be able to start testing. Try using the `/admin/email` "Send Test Email" and then view the "Sent" or "Skipped" etc. tabs. You should see a report on what happened with the email. You may also want to look in `/var/www/discourse/log/production.log` as well as `/var/www/mail.err`. You should perhaps also use [Rainloop](https://github.com/YunoHost-Apps/rainloop_ynh) or another Yunohost email client application to quickly test that both your user and the dedicated Yunohost Discourse user (`response@...`) is receiving mail.
+You should now be able to start testing. Try using the `/admin/email` "Send Test Email" and then view the "Sent" or "Skipped" etc. tabs. You should see a report on what happened with the email. You may also want to look in `__INSTALL_DIR__/discourse/log/production.log` as well as `/var/log/mail.log`. You should perhaps also use [Rainloop](https://github.com/YunoHost-Apps/rainloop_ynh) or another Yunohost email client application to quickly test that both your user and the dedicated YunoHost Discourse user (`forum@...`) is receiving mail.
 
 ### "Reply-By-Email" and mail forwarding
 

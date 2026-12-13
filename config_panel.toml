@@ -1,0 +1,29 @@
+#:schema https://github.com/YunoHost/apps/raw/main/schemas/config_panel.v1.schema.json
+
+version = "1.0"
+
+[main]
+name.en = "Mail"
+name.fr = "E-mail"
+
+services = ["__APP__"]
+
+    [main.smtp]
+    name.en = "SMTP credentials used to send emails"
+    name.fr = "Identifiants SMTP utilisés pour l'envoi des e-mails"
+
+        [main.smtp.custom_smtp_user]
+        ask.en = "SMTP username"
+        ask.fr = "Nom d'utilisateur SMTP"
+        type = "string"
+        optional = true
+        help.en = "Leave empty to send emails with the app's automatically created mail account (default). To send emails as a dedicated YunoHost user (required to configure the 'reply by email' feature), create that user in YunoHost, then enter its username here (e.g. forum)."
+        help.fr = "Laissez vide pour envoyer les e-mails avec le compte mail créé automatiquement pour l'application (comportement par défaut). Pour envoyer les e-mails en tant qu'utilisateur YunoHost dédié (nécessaire pour configurer la fonction « répondre par e-mail »), créez cet utilisateur dans YunoHost, puis saisissez ici son nom d'utilisateur (p. ex. forum)."
+
+        [main.smtp.custom_smtp_pwd]
+        ask.en = "SMTP password"
+        ask.fr = "Mot de passe SMTP"
+        type = "password"
+        optional = true
+        help.en = "Password of the SMTP user above (the YunoHost password of the corresponding user)."
+        help.fr = "Mot de passe de l'utilisateur SMTP ci-dessus (le mot de passe YunoHost de l'utilisateur correspondant)."

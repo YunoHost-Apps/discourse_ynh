@@ -1,0 +1,23 @@
+#!/bin/bash
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+ynh_abort_if_errors
+
+relative_url_root=${path%/}
+admin_mail=$(ynh_user_get_info --username=$admin --key=mail)
+
+ynh_app_config_apply() {
+    _ynh_app_config_apply
+
+    discourse_load_smtp_credentials
+    ynh_config_add --template="discourse.env" --destination="$discourse_env_file"
+    chmod 400 "$discourse_env_file"
+    chown "$app:$app" "$discourse_env_file"
+}
+
+#=================================================
+# SELECT THE ACTION FOLLOWING THE GIVEN ARGUMENT
+#=================================================
+ynh_app_config_run "$1"

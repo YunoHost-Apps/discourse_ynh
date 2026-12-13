@@ -34,6 +34,9 @@ else
 fi
 ynh_app_setting_set --key=unicorn_workers --value=$unicorn_workers
 
+ynh_app_setting_set_default --key=custom_smtp_user --value=''
+ynh_app_setting_set_default --key=custom_smtp_pwd --value=''
+
 #=================================================
 # INSTALL DEPENDENCIES
 #=================================================
@@ -87,6 +90,7 @@ chown -R "$app:www-data" "$install_dir"
 #=================================================
 ynh_script_progression "Adding $app's configuration file..."
 
+discourse_load_smtp_credentials
 ynh_config_add --template="discourse.env" --destination="$discourse_env_file"
 chmod 400 "$discourse_env_file"
 chown "$app:$app" "$discourse_env_file"
