@@ -83,6 +83,7 @@ if [ -f "$install_dir/discourse/config/secrets.yml" ]; then
     ynh_safe_rm "$install_dir/discourse/config/secrets.yml"
 fi
 
+ynh_app_setting_set_default --key=custom_smtp --value=0
 ynh_app_setting_set_default --key=custom_smtp_user --value=''
 ynh_app_setting_set_default --key=custom_smtp_pwd --value=''
 
@@ -213,7 +214,7 @@ ynh_script_progression "Preparing the database..."
 
 pushd "$install_dir/discourse"
     ynh_hide_warnings _exec_as_app_with_ruby_node RAILS_ENV=production bundle exec rake db:migrate
-    if [ -z "${custom_smtp_user:-}" ]; then
+    if [ "$custom_smtp" -ne 1 ]; then
         ynh_psql_db_shell <<< "INSERT INTO site_settings (name, data_type, value, created_at, updated_at)
             VALUES ('notification_email', 14, '$mail_sender', NOW(), NOW())
             ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()

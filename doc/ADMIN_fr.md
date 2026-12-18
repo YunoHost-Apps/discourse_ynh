@@ -15,38 +15,26 @@ Lors de la désactivation de la connexion locale et d'autres services d'authenti
 
 ## Configuration
 
-Utilisez le panneau d'administration de votre Discourse pour configurer cette application, ainsi que, en option, le **panneau de configuration** YunoHost (webadmin → Applications → Discourse → Panneau de configuration) pour les identifiants SMTP utilisés pour l'envoi des e-mails.
+Utilisez le panneau d'administration de votre Discourse pour configurer cette application.
+
+### Envoi des e-mails
+
+Par défaut, Discourse envoie les e-mails via le serveur mail de YunoHost avec l'adresse `__APP__@__DOMAIN__`. Aucune configuration n'est nécessaire. Gardez cette adresse dans le réglage `notification_email` de Discourse, car le serveur mail refuse tout autre expéditeur pour ce compte.
 
 ### Configuration de "Répondre par e-mail"
 
-* Vous devez créer un utilisateur YunoHost dédié pour Discourse dont la boîte aux lettres sera utilisée par l'application Discourse. Vous pouvez le faire avec `yunohost user create forum`, par exemple. Vous devez vous assurer que l'adresse e-mail est configurée pour être sur votre domaine Discourse.
+Discourse envoie et reçoit les e-mails avec le même compte. La réponse par e-mail demande donc un utilisateur YunoHost dédié (par exemple `forum`).
 
-* Si vous souhaitez uniquement envoyer des notifications sans la fonction « Répondre par e-mail », l'envoi des e-mails ne demande aucune configuration supplémentaire. Discourse passe par le serveur mail de YunoHost avec l'adresse `__APP__@__DOMAIN__`. Gardez cette adresse dans le réglage `notification_email`, car le serveur mail refuse les autres expéditeurs pour cette application.
+1. Créez l'utilisateur sur votre domaine Discourse : `yunohost user create forum`. Ne lui donnez aucune permission d'application, car son mot de passe ouvre aussi le portail YunoHost.
+2. Ajoutez à cet utilisateur deux alias mail : `notification@votre.domaine.tld` et `reply@votre.domaine.tld`. Le serveur mail distribue `reply+nimportequoi@` à `reply@`.
+3. Dans la webadmin YunoHost, ouvrez Applications → Discourse → Panneau de configuration. Activez *Envoyer les e-mails en tant qu'utilisateur YunoHost dédié*, choisissez l'utilisateur et saisissez son mot de passe. Le mot de passe ne doit pas contenir d'apostrophe (`'`).
+4. Dans l'administration de Discourse, réglez `notification_email` sur `notification@votre.domaine.tld` et `reply_by_email_address` sur `reply+%{reply_key}@votre.domaine.tld`.
+5. Activez POP3 dans Dovecot (voir [ce fil](https://forum.yunohost.org/t/how-to-enable-pop3-in-yunohost/1662/2)), vérifiez avec `systemctl restart dovecot && dovecot -n` et ouvrez le port `995`.
+6. Dans l'administration de Discourse, configurez la relève POP3 avec votre domaine YunoHost principal comme hôte, le port `995` avec SSL et les identifiants de l'utilisateur dédié. Voir [l'étape 5 de ce guide](https://meta.discourse.org/t/set-up-reply-via-email-support/14003).
 
-* Pour envoyer avec une autre adresse via ce compte par défaut (par exemple `noreply@votre.domaine.tld`), définissez les réglages `mail_user` et/ou `mail_domain` de l'application, puis mettez l'application à jour pour que YunoHost mette à jour la liste des expéditeurs autorisés du serveur mail, et indiquez la nouvelle adresse dans le réglage `notification_email` de l'administration de Discourse :
+Si vous changez plus tard le mot de passe de l'utilisateur dans YunoHost, changez-le aussi dans le panneau de configuration et dans les réglages POP3 de Discourse. Sinon Discourse n'envoie et ne reçoit plus d'e-mails.
 
-    ```bash
-    yunohost app setting __APP__ mail_user -v noreply
-    yunohost app upgrade __APP__ --force
-    ```
-
-    Ces deux réglages ne concernent que le compte par défaut. Dès que les identifiants SMTP du panneau de configuration sont renseignés, Discourse envoie en tant que cet utilisateur YunoHost, avec ses propres adresses et alias.
-
-* Pour activer « Répondre par e-mail », utilisez l'utilisateur YunoHost dédié pour SMTP et POP3. Vous pouvez utiliser des adresses différentes pour les notifications et les réponses (par exemple `notification@votre.domaine.tld` et `reply+%{reply_key}@votre.domaine.tld`), mais la boîte mail et les alias doivent appartenir au même utilisateur YunoHost que le compte SMTP.
-
-* Renseignez les identifiants de l'utilisateur dédié dans le **panneau de configuration** de l'application (section *Identifiants SMTP*) :
-    * *Nom d'utilisateur SMTP* : le nom d'utilisateur YunoHost de l'utilisateur dédié, p. ex. `forum` ;
-    * *Mot de passe SMTP* : le mot de passe YunoHost de cet utilisateur.
-
-    YunoHost garde une copie de ce mot de passe dans les réglages de l'application. Si vous changez le mot de passe de l'utilisateur dans YunoHost, changez-le aussi dans le panneau de configuration (et dans les réglages POP3 de Discourse), sinon Discourse n'envoie plus d'e-mails. Comme ce mot de passe ouvre aussi le portail YunoHost, ne donnez à cet utilisateur aucune autre permission d'application.
-
-* Dans l'interface d'administration de Discourse, définissez `notification_email` (p. ex. `notification@votre.domaine.tld`) et `reply_by_email_address` (p. ex. `reply+%{reply_key}@votre.domaine.tld`) comme indiqué ci-dessus. Les deux adresses doivent être des alias mail de cet utilisateur YunoHost : ajoutez `notification@votre.domaine.tld` et `reply@votre.domaine.tld` (le serveur mail distribue `reply+nimportequoi@` à `reply@`).
-
-* Vous devez activer la configuration Pop3 pour Dovecot. Voir [ce fil](https://forum.yunohost.org/t/how-to-enable-pop3-in-yunohost/1662/2) pour savoir comment procéder. Vous pouvez valider votre configuration avec `systemctl restart dovecot && dovecot -n`. N'oubliez pas d'ouvrir les ports dont vous avez besoin ('995' est la valeur par défaut). Vous pouvez valider cela avec `nmap -p 995 yunohostdomain.org`.
-
-* Vous devez ensuite configurer le sondage Pop3 dans l'interface d'administration de Discourse, en utilisant votre domaine YunoHost principal comme hôte, le port `995` avec SSL, et les identifiants de l'utilisateur dédié. Veuillez consulter [ce commentaire](https://meta.discourse.org/t/set-up-reply-via-email-support/14003) (étape 5) pour plus de détails.
-
-Vous devriez maintenant pouvoir commencer à tester. Essayez d'utiliser le `/admin/email` « Envoyer un e-mail de test », puis affichez les onglets « Envoyé » ou « Ignoré », etc. Vous devriez voir un rapport sur ce qui s'est passé avec l'e-mail. Vous pouvez également regarder dans `__INSTALL_DIR__/discourse/log/production.log` ainsi que `/var/log/mail.log`. Vous devriez peut-être également utiliser [Rainloop](https://github.com/YunoHost-Apps/rainloop_ynh) ou une autre application client de messagerie YunoHost pour tester rapidement que votre utilisateur et l'utilisateur YunoHost Discourse dédié (`forum@...`) reçoivent bien du courrier.
+Pour tester, utilisez « Envoyer un e-mail de test » dans `/admin/email` et regardez les onglets « Envoyé » et « Ignoré ». Les logs sont dans `__INSTALL_DIR__/discourse/log/production.log` et `/var/log/mail.log`. Un webmail comme [Roundcube](https://github.com/YunoHost-Apps/roundcube_ynh) permet de vérifier que l'utilisateur dédié reçoit bien le courrier.
 
 ### "Réponse par e-mail" et transfert de courrier
 

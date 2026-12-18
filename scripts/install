@@ -34,6 +34,7 @@ else
 fi
 ynh_app_setting_set --key=unicorn_workers --value=$unicorn_workers
 
+ynh_app_setting_set_default --key=custom_smtp --value=0
 ynh_app_setting_set_default --key=custom_smtp_user --value=''
 ynh_app_setting_set_default --key=custom_smtp_pwd --value=''
 

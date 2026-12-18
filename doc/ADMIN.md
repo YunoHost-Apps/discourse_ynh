@@ -17,38 +17,26 @@ When disabling Local Login and other authentication services, clicking the `Logi
 
 ## Configuration
 
-Use the admin panel of your Discourse to configure this app, and optionally the YunoHost **config panel** (webadmin → Applications → Discourse → Config panel) for the SMTP credentials used to send emails.
+Use the admin panel of your Discourse to configure this app.
+
+### Sending emails
+
+By default, Discourse sends emails through the YunoHost mail server as `__APP__@__DOMAIN__`. No setup is needed. Keep that address in the Discourse `notification_email` setting, because the mail server refuses any other sender for this account.
 
 ### Configuring "Reply-By-Email"
 
-* You should create a dedicated YunoHost user for Discourse whose mailbox will be used by the Discourse application. You can do this with `yunohost user create forum`, for example. You should ensure that the email address is configured to be on your Discourse domain.
+Discourse sends and receives emails with the same account, so reply-by-email needs a dedicated YunoHost user (for example `forum`).
 
-* If you only need to send notifications without the reply-by-email feature, outgoing email needs no additional setup. Discourse sends through the YunoHost mail server as `__APP__@__DOMAIN__`. Keep that address in the `notification_email` setting, as the mail server refuses other senders for this app.
+1. Create the user on your Discourse domain: `yunohost user create forum`. Give it no app permissions, since its password also opens the YunoHost portal.
+2. Add two mail aliases to that user: `notification@your.domain.tld` and `reply@your.domain.tld`. The mail server delivers `reply+anything@` to `reply@`.
+3. In the YunoHost webadmin, open Applications → Discourse → Config panel. Enable *Send emails as a dedicated YunoHost user*, choose the user and enter its password. The password must not contain a single quote (`'`).
+4. In the Discourse admin, set `notification_email` to `notification@your.domain.tld` and `reply_by_email_address` to `reply+%{reply_key}@your.domain.tld`.
+5. Enable POP3 in Dovecot (see [this thread](https://forum.yunohost.org/t/how-to-enable-pop3-in-yunohost/1662/2)), check it with `systemctl restart dovecot && dovecot -n`, and open port `995`.
+6. In the Discourse admin, set up POP3 polling with your main YunoHost domain as host, port `995` with SSL, and the dedicated user's credentials. See [step 5 of this guide](https://meta.discourse.org/t/set-up-reply-via-email-support/14003).
 
-* To send as another address with this default account (for example `noreply@your.domain.tld`), set the `mail_user` and/or `mail_domain` app settings, then upgrade the app so YunoHost updates the mail server's list of allowed senders, and set `notification_email` to the new address in the Discourse admin:
+If you later change the user's password in YunoHost, change it in the config panel and in the Discourse POP3 settings too. Otherwise Discourse stops sending and receiving emails.
 
-    ```bash
-    yunohost app setting __APP__ mail_user -v noreply
-    yunohost app upgrade __APP__ --force
-    ```
-
-    These two settings only apply to the default account. Once the config panel's SMTP credentials are filled in, Discourse sends as that YunoHost user and its own addresses and aliases.
-
-* To enable "Reply-By-Email", use the dedicated YunoHost user for SMTP and POP3. You can use different addresses for notifications and replies (for example `notification@your.domain.tld` and `reply+%{reply_key}@your.domain.tld`), but the mailbox and aliases must belong to the same YunoHost user as the SMTP account.
-
-* Fill in the dedicated user's credentials in the app's **config panel** (section *SMTP credentials*):
-    * *SMTP username*: the YunoHost username of the dedicated user, e.g. `forum`;
-    * *SMTP password*: the YunoHost password of that user.
-
-    YunoHost keeps a copy of this password in the app settings. If you change the user's password in YunoHost, update it in the config panel too (and in the Discourse POP3 settings), or Discourse stops sending emails. Since this password also opens the YunoHost portal, give this user no other app permissions.
-
-* In the Discourse admin interface, set `notification_email` (e.g. `notification@your.domain.tld`) and `reply_by_email_address` (e.g. `reply+%{reply_key}@your.domain.tld`) as described above. Both addresses must be mail aliases of that YunoHost user: add `notification@your.domain.tld` and `reply@your.domain.tld` (the mail server delivers `reply+anything@` to `reply@`).
-
-* You must enable the Pop3 configuration for Dovecot. See [this thread](https://forum.yunohost.org/t/how-to-enable-pop3-in-yunohost/1662/2) on how to do that. You can validate your configuration with `systemctl restart dovecot && dovecot -n`. Don't forget to open the ports you need (`995` is the default). You can validate that with `nmap -p 995 yunohostdomain.org`.
-
-* You should then configure the Pop3 polling in the Discourse admin interface, using your main YunoHost domain as the host, port `995` with SSL, and the dedicated user's credentials. Please see [this comment](https://meta.discourse.org/t/set-up-reply-via-email-support/14003) (step 5) for details.
-
-You should now be able to start testing. Try using the `/admin/email` "Send Test Email" and then view the "Sent" or "Skipped" etc. tabs. You should see a report on what happened with the email. You may also want to look in `__INSTALL_DIR__/discourse/log/production.log` as well as `/var/log/mail.log`. You should perhaps also use [Rainloop](https://github.com/YunoHost-Apps/rainloop_ynh) or another YunoHost email client application to quickly test that both your user and the dedicated YunoHost Discourse user (`forum@...`) are receiving mail.
+To test, use "Send Test Email" in `/admin/email` and look at the "Sent" and "Skipped" tabs. Logs are in `__INSTALL_DIR__/discourse/log/production.log` and `/var/log/mail.log`. A webmail app such as [Roundcube](https://github.com/YunoHost-Apps/roundcube_ynh) lets you check that the dedicated user receives mail.
 
 ### "Reply-By-Email" and mail forwarding
 

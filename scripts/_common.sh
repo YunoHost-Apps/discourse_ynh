@@ -35,7 +35,7 @@ _exec_as_app_with_ruby_node() {
 }
 
 discourse_load_smtp_credentials() {
-    if [ -n "${custom_smtp_user:-}" ] && [ -n "${custom_smtp_pwd:-}" ]; then
+    if [ "${custom_smtp:-0}" -eq 1 ]; then
         smtp_user="$custom_smtp_user"
         smtp_pwd="$custom_smtp_pwd"
     else

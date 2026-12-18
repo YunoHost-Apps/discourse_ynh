@@ -8,6 +8,12 @@ ynh_abort_if_errors
 relative_url_root=${path%/}
 admin_mail=$(ynh_user_get_info --username=$admin --key=mail)
 
+validate__custom_smtp_pwd() {
+    if [[ "$custom_smtp_pwd" == *"'"* ]]; then
+        echo "The SMTP password must not contain a single quote (')."
+    fi
+}
+
 ynh_app_config_apply() {
     _ynh_app_config_apply
 
