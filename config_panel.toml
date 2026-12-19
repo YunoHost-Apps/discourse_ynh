@@ -1,0 +1,37 @@
+#:schema https://github.com/YunoHost/apps/raw/main/schemas/config_panel.v1.schema.json
+
+version = "1.0"
+
+[main]
+name.en = "Mail"
+name.fr = "E-mail"
+
+services = ["__APP__"]
+
+    [main.smtp]
+    name.en = "SMTP credentials used to send emails"
+    name.fr = "Identifiants SMTP utilisés pour l'envoi des e-mails"
+
+        [main.smtp.custom_smtp]
+        ask.en = "Send emails as a dedicated YunoHost user"
+        ask.fr = "Envoyer les e-mails en tant qu'utilisateur YunoHost dédié"
+        type = "boolean"
+        default = false
+        help.en = "Required for the 'reply by email' feature. When disabled, Discourse sends emails with the mail account YunoHost created for the app."
+        help.fr = "Nécessaire pour la fonction « répondre par e-mail ». Si désactivé, Discourse envoie les e-mails avec le compte mail créé par YunoHost pour l'application."
+
+        [main.smtp.custom_smtp_user]
+        ask.en = "SMTP user"
+        ask.fr = "Utilisateur SMTP"
+        type = "user"
+        visible = "custom_smtp"
+        help.en = "The YunoHost user Discourse sends emails as (e.g. forum)."
+        help.fr = "L'utilisateur YunoHost avec lequel Discourse envoie les e-mails (p. ex. forum)."
+
+        [main.smtp.custom_smtp_pwd]
+        ask.en = "SMTP password"
+        ask.fr = "Mot de passe SMTP"
+        type = "password"
+        visible = "custom_smtp"
+        help.en = "The YunoHost password of the user above. It must not contain a single quote (')."
+        help.fr = "Le mot de passe YunoHost de l'utilisateur ci-dessus. Il ne doit pas contenir d'apostrophe (')."

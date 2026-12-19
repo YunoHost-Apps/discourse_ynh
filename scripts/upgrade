@@ -83,6 +83,10 @@ if [ -f "$install_dir/discourse/config/secrets.yml" ]; then
     ynh_safe_rm "$install_dir/discourse/config/secrets.yml"
 fi
 
+ynh_app_setting_set_default --key=custom_smtp --value=0
+ynh_app_setting_set_default --key=custom_smtp_user --value=''
+ynh_app_setting_set_default --key=custom_smtp_pwd --value=''
+
 #=================================================
 # UPGRADING DEPENDENCIES
 #=================================================
@@ -160,6 +164,7 @@ chown -R "$app:www-data" "$install_dir"
 #=================================================
 ynh_script_progression "Updating $app's config file..."
 
+discourse_load_smtp_credentials
 ynh_config_add --template="discourse.env" --destination="$discourse_env_file"
 chmod 400 "$discourse_env_file"
 chown "$app:$app" "$discourse_env_file"
@@ -209,12 +214,14 @@ ynh_script_progression "Preparing the database..."
 
 pushd "$install_dir/discourse"
     ynh_hide_warnings _exec_as_app_with_ruby_node RAILS_ENV=production bundle exec rake db:migrate
-    ynh_psql_db_shell <<< "INSERT INTO site_settings (name, data_type, value, created_at, updated_at)
-        VALUES ('notification_email', 14, '$mail_sender', NOW(), NOW())
-        ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
-        WHERE site_settings.value IN ('noreply@$domain', 'noreply@unconfigured.discourse.org');"
-    if ! ynh_psql_db_shell <<< "SELECT value FROM site_settings WHERE name = 'notification_email';" | awk '{$1=$1};1' | grep -qxF "$mail_sender"; then
-        ynh_print_warn "Discourse's notification_email setting is not $mail_sender, so the mail server will refuse its emails. Set it back to $mail_sender in the Discourse admin."
+    if [ "$custom_smtp" -ne 1 ]; then
+        ynh_psql_db_shell <<< "INSERT INTO site_settings (name, data_type, value, created_at, updated_at)
+            VALUES ('notification_email', 14, '$mail_sender', NOW(), NOW())
+            ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
+            WHERE site_settings.value IN ('noreply@$domain', 'noreply@unconfigured.discourse.org');"
+        if ! ynh_psql_db_shell <<< "SELECT value FROM site_settings WHERE name = 'notification_email';" | awk '{$1=$1};1' | grep -qxF "$mail_sender"; then
+            ynh_print_warn "Discourse's notification_email setting is not $mail_sender, so the mail server will refuse its emails. Set it back to $mail_sender in the Discourse admin."
+        fi
     fi
     ynh_hide_warnings _exec_as_app_with_ruby_node RAILS_ENV=production bundle exec rake themes:update
     ynh_hide_warnings _exec_as_app_with_ruby_node RAILS_ENV=production DISCOURSE_DOWNLOAD_PRE_BUILT_ASSETS=0 bundle exec rake assets:precompile
