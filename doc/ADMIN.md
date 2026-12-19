@@ -19,17 +19,24 @@ When disabling Local Login and other authentication services, clicking the `Logi
 
 Use the admin panel of your Discourse to configure this app.
 
+### Sending emails
+
+By default, Discourse sends emails through the YunoHost mail server as `__APP__@__DOMAIN__`. No setup is needed. Keep that address in the Discourse `notification_email` setting, because the mail server refuses any other sender for this account.
+
 ### Configuring "Reply-By-Email"
 
-* You should create a dedicated Yunohost user for Discourse whose mailbox will be used by the Discourse application. You can do this with `yunohost user create response`, for example. You should ensure that the email address is configured to be on your Discourse domain.
+Discourse sends and receives emails with the same account, so reply-by-email needs a dedicated YunoHost user (for example `forum`).
 
-* Outgoing email needs no setup: Discourse sends through the YunoHost mail server as `__APP__@__DOMAIN__`. Keep that address in the `notification_email` setting, as the mail server refuses other senders for this app.
+1. Create the user on your Discourse domain: `yunohost user create forum`. Give it no app permissions, since its password also opens the YunoHost portal.
+2. Add two mail aliases to that user: `notification@your.domain.tld` and `reply@your.domain.tld`. The mail server delivers `reply+anything@` to `reply@`.
+3. In the YunoHost webadmin, open Applications → Discourse → Config panel. Enable *Send emails as a dedicated YunoHost user*, choose the user and enter its password. The password must not contain a single quote (`'`).
+4. In the Discourse admin, set `notification_email` to `notification@your.domain.tld` and `reply_by_email_address` to `reply+%{reply_key}@your.domain.tld`.
+5. Enable POP3 in Dovecot (see [this thread](https://forum.yunohost.org/t/how-to-enable-pop3-in-yunohost/1662/2)), check it with `systemctl restart dovecot && dovecot -n`, and open port `995`.
+6. In the Discourse admin, set up POP3 polling with your main YunoHost domain as host, port `995` with SSL, and the dedicated user's credentials. See [step 5 of this guide](https://meta.discourse.org/t/set-up-reply-via-email-support/14003).
 
-* You must enable the Pop3 configuration for Dovecot. See [this thread](https://forum.yunohost.org/t/how-to-enable-pop3-in-yunohost/1662/2) on how to do that. You can validate your configuration with `systemctl restart dovecot && dovecot -n`. Don't forget to open the ports you need (`995` is the default). You can validate that with `nmap -p 995 yunohostdomain.org`.
+If you later change the user's password in YunoHost, change it in the config panel and in the Discourse POP3 settings too. Otherwise Discourse stops sending and receiving emails.
 
-* You should then configure the Pop3 polling in the Discourse admin interface. Please see [this comment](https://meta.discourse.org/t/set-up-reply-via-email-support/14003) for how to do so. You will need to follow step 5 in that comment. You can specify your main Yunohost domain for the `pop3_polling_host`.
-
-You should now be able to start testing. Try using the `/admin/email` "Send Test Email" and then view the "Sent" or "Skipped" etc. tabs. You should see a report on what happened with the email. You may also want to look in `/var/www/discourse/log/production.log` as well as `/var/www/mail.err`. You should perhaps also use [Rainloop](https://github.com/YunoHost-Apps/rainloop_ynh) or another Yunohost email client application to quickly test that both your user and the dedicated Yunohost Discourse user (`response@...`) is receiving mail.
+To test, use "Send Test Email" in `/admin/email` and look at the "Sent" and "Skipped" tabs. Logs are in `__INSTALL_DIR__/discourse/log/production.log` and `/var/log/mail.log`. A webmail app such as [Roundcube](https://github.com/YunoHost-Apps/roundcube_ynh) lets you check that the dedicated user receives mail.
 
 ### "Reply-By-Email" and mail forwarding
 

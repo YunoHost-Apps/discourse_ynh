@@ -34,6 +34,17 @@ _exec_as_app_with_ruby_node() {
         bash -c 'set -a; source "$0"; set +a; exec env "$@"' "$discourse_env_file" "$@"
 }
 
+discourse_load_smtp_credentials() {
+    if [ "${custom_smtp:-0}" -eq 1 ]; then
+        smtp_user="$custom_smtp_user"
+        smtp_pwd="$custom_smtp_pwd"
+    else
+        # Default: send emails with the mail account of the app's system user
+        smtp_user="$app"
+        smtp_pwd="$(ynh_app_setting_get --key=mail_pwd)"
+    fi
+}
+
 # Returns true if a swap partition is enabled, false otherwise
 # usage: is_swap_present
 is_swap_present() {
