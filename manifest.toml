@@ -55,8 +55,8 @@ ram.runtime = "1G"
     autoupdate.strategy = "latest_github_tag"
 
     [resources.sources.prebuilt_assets]
-    url = "https://github.com/discourse/discourse-assets/releases/download/v2026.11.0-d452f325/production.tar.gz"
-    sha256 = "05928323fa16d67f5b88ebe2ed517e0aa021a615bdfb07b4e13f3d9fa3719986"
+    url = "https://github.com/discourse/discourse-assets/releases/download/v2026.12.0-91846bed/production.tar.gz"
+    sha256 = "815a1290ea7e7b8a42b15c9b4c89039e85866c54b1508490be3a24cb82ae11b7"
     in_subdir = false
 
     [resources.sources.ldap-auth]
