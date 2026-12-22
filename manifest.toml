@@ -7,7 +7,7 @@ name = "Discourse"
 description.en = "Discussion platform"
 description.fr = "Plateforme de discussion"
 
-version = "2026.11.0~ynh3"
+version = "2026.12.0~ynh1"
 
 maintainers = ["JimboJoe"]
 
@@ -49,8 +49,8 @@ ram.runtime = "1G"
 [resources]
     [resources.sources]
     [resources.sources.main]
-    url = "https://github.com/discourse/discourse/archive/refs/tags/v2026.11.0.tar.gz"
-    sha256 = "9ca74f8f45a6a84f119050c4cb2e860da1d612acd2b65639b880f4f857bc72aa"
+    url = "https://github.com/discourse/discourse/archive/refs/tags/v2026.12.0.tar.gz"
+    sha256 = "a614c6c1b37a2b2b6e4ab3c02286960d00c20062c41a369751b1349b8eff7f2a"
 
     autoupdate.strategy = "latest_github_tag"
 
