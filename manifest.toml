@@ -7,7 +7,7 @@ name = "Discourse"
 description.en = "Discussion platform"
 description.fr = "Plateforme de discussion"
 
-version = "2026.11.0~ynh3"
+version = "2026.12.0~ynh1"
 
 maintainers = ["JimboJoe"]
 
@@ -49,14 +49,14 @@ ram.runtime = "1G"
 [resources]
     [resources.sources]
     [resources.sources.main]
-    url = "https://github.com/discourse/discourse/archive/refs/tags/v2026.11.0.tar.gz"
-    sha256 = "9ca74f8f45a6a84f119050c4cb2e860da1d612acd2b65639b880f4f857bc72aa"
+    url = "https://github.com/discourse/discourse/archive/refs/tags/v2026.12.0.tar.gz"
+    sha256 = "a614c6c1b37a2b2b6e4ab3c02286960d00c20062c41a369751b1349b8eff7f2a"
 
     autoupdate.strategy = "latest_github_tag"
 
     [resources.sources.prebuilt_assets]
-    url = "https://github.com/discourse/discourse-assets/releases/download/v2026.11.0-d452f325/production.tar.gz"
-    sha256 = "05928323fa16d67f5b88ebe2ed517e0aa021a615bdfb07b4e13f3d9fa3719986"
+    url = "https://github.com/discourse/discourse-assets/releases/download/v2026.12.0-91846bed/production.tar.gz"
+    sha256 = "815a1290ea7e7b8a42b15c9b4c89039e85866c54b1508490be3a24cb82ae11b7"
     in_subdir = false
 
     [resources.sources.ldap-auth]
@@ -66,15 +66,11 @@ ram.runtime = "1G"
     autoupdate.strategy = "latest_github_commit"
     autoupdate.upstream = "https://github.com/jonmbake/discourse-ldap-auth"
 
-    [resources.sources.imagemagickv7]
-    amd64.url = "https://github.com/orhtej2/imagemagick-binary/releases/download/7.1.2-38/imagemagick-7.1.2-38-linux-amd64.tar.gz"
-    amd64.sha256 = "aeb587b81ee7b0f2eab1030189e145c3b94333a05befe594c90b4895e3508683"
-    arm64.url = "https://github.com/orhtej2/imagemagick-binary/releases/download/7.1.2-38/imagemagick-7.1.2-38-linux-arm64.tar.gz"
-    arm64.sha256 = "19e66b0f1ffa49a83e2c336478a25aca7bd2c54f6f32d2e7ab2126115d1cf5f7"
-    autoupdate.strategy = "latest_github_release"
-    autoupdate.upstream = "https://github.com/orhtej2/imagemagick-binary"
-    autoupdate.asset.amd64 = "imagemagick-\\d+\\.\\d+\\.\\d+-\\d+-linux-amd64\\.tar\\.gz$"
-    autoupdate.asset.arm64 = "imagemagick-\\d+\\.\\d+\\.\\d+-\\d+-linux-arm64\\.tar\\.gz$"
+    [resources.sources.libvips]
+    amd64.url = "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.5.tgz"
+    amd64.sha256 = "608d489355053a22215a3f6cf0f5741f907c3b5ff38b7fb5c9f4e84e8298e008"
+    arm64.url = "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.5.tgz"
+    arm64.sha256 = "f84ec2e063e030d8aaa223f6461b01788544a8aac4b989d7e33b0c6e3797bc1b"
 
     [resources.sources.oxipng]
     amd64.url = "https://github.com/oxipng/oxipng/releases/download/v10.2.1/oxipng-10.2.1-x86_64-unknown-linux-gnu.tar.gz"

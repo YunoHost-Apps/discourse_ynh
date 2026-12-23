@@ -1,0 +1,11 @@
+--- a/lib/discourse_vips/worker_process.rb
++++ b/lib/discourse_vips/worker_process.rb
+@@ -130,7 +130,7 @@
+ 
+     def worker_environment
+       {
+-        **ENV.to_h.slice("PATH", "LANG", "LC_ALL"),
++        **ENV.to_h.slice("PATH", "LANG", "LC_ALL", "LD_LIBRARY_PATH"),
+         "HOME" => "/tmp",
+         "MALLOC_ARENA_MAX" => "2",
+         "TMPDIR" => "/tmp",
