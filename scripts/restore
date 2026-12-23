@@ -68,7 +68,7 @@ ynh_restore "/etc/logrotate.d/$app"
 #=================================================
 ynh_script_progression "Reloading NGINX web server and $app's service..."
 
-ynh_systemctl --service="$app" --action="start" --log_path="systemd" --wait_until="worker=$((unicorn_workers-1)) gen=[0-9]+ pid=[0-9]+ ready"
+ynh_systemctl --service="$app" --action="start" --log_path="systemd" --wait_until="worker=$((unicorn_workers-1)) gen=[0-9.]+ pid=[0-9]+ ready"
 
 ynh_systemctl --service=nginx --action=reload
 
