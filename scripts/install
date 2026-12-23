@@ -43,8 +43,8 @@ ynh_app_setting_set_default --key=custom_smtp_pwd --value=''
 #=================================================
 ynh_script_progression "Installing dependencies..."
 
-# Building and installing ImageMagick v7
-install_imagemagick
+# Installing libvips
+install_libvips
 
 # Installing Oxipng
 install_oxipng

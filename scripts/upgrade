@@ -92,8 +92,11 @@ ynh_app_setting_set_default --key=custom_smtp_pwd --value=''
 #=================================================
 ynh_script_progression "Upgrading dependency..."
 
-# Building and upgrading ImageMagick v7
-install_imagemagick
+# Start clean to drop dependencies no longer used, like ImageMagick
+ynh_safe_rm "$tools_prefix"
+
+# Upgrading libvips
+install_libvips
 
 # Upgrading Oxipng
 install_oxipng
