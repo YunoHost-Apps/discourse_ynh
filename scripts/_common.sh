@@ -84,8 +84,10 @@ is_valid_secret_key_base() {
     [[ "$1" =~ ^[0-9a-f]{128}$ ]]
 }
 
-install_imagemagick() {
-    ynh_setup_source --source_id="imagemagickv7" --dest_dir="$tools_prefix"
+# Installs the libvips >= 8.18 Discourse requires, since Debian only ships older versions
+install_libvips() {
+    ynh_setup_source --source_id="libvips" --dest_dir="$tools_prefix/vips" --full_replace
+    ln -s "$(basename "$tools_prefix"/vips/lib/libvips-cpp.so.*)" "$tools_prefix/vips/lib/libvips.so.42"
 }
 
 install_oxipng() {
